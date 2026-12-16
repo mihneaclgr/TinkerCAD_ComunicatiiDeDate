@@ -1,10 +1,10 @@
-// Test offline al schitei reale (fara placa): g++ -std=c++17 test_semafoare.cpp -o t && ./t
+// test pe PC, fara placa: g++ -std=c++17 test_semafoare.cpp -o t && ./t
 #include <cassert>
 #include <cstdint>
 #include <cstdio>
 #include <string>
 
-// --- simulare minima Arduino ---
+// --- Arduino simulat ---
 enum { A0 = 14, A1, A2 };
 const int OUTPUT = 1;
 unsigned long acum = 0;
@@ -24,7 +24,7 @@ struct {
 
 #include "../src/semafoare/semafoare.ino"
 
-// --- utilitare ---
+// --- ajutoare ---
 char culoare(int g) {  // '0' stins, 'R', 'Y' galben, 'V'
   int r = pini[PIN_R[g]], v = pini[PIN_G[g]];
   return r && v ? 'Y' : r ? 'R' : v ? 'V' : '0';
@@ -48,12 +48,12 @@ int main() {
   VERIFICA(10500,      "YRYRRRR|1");
   VERIFICA(13500,      "RRRRRRR|0");   // degajare
   VERIFICA(14500,      "RVRRRRV|1");   // faza 2: masini E + pietoni Sud
-  VERIFICA(25000,      "RYRRRRV|0");   // verde pietoni clipeste...
+  VERIFICA(25000,      "RYRRRRV|0");   // verdele pietonilor clipeste
   VERIFICA(25500,      "RYRRRR0|0");
   VERIFICA(28500,      "RRRVVVV|1");   // faza 3: toti pietonii
-  VERIFICA(42500,      "VRVRRRR|1");   // ciclul (42 s) reincepe
+  VERIFICA(42500,      "VRVRRRR|1");   // ciclul de 42 s o ia de la capat
 
-  trimite("x", 50000);                 // X in afara diagnozei e ignorat
+  trimite("x", 50000);                 // X e ignorat in afara diagnozei
   VERIFICA(50000,      stare(50000).c_str());
   trimite("B", 60000);
   VERIFICA(60000,      "YYYYYYY|1");
