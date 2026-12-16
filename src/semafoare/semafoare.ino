@@ -3,7 +3,7 @@
 
 // (N, S, E, V) puncte cardinale.
 
-enum Culoare : uint8_t { STINS, ROSU, GALBEN, VERDE, VERDE_CLIPESTE };
+enum Culoare : uint8_t { STINS, ROSU, GALBEN, VERDE, VERDE_INTERMITENT };
 enum Mod : uint8_t { NORMAL, INTERMITENT, DIAGNOZA };
 
 // 7 grupuri de LED-uri RGB (galben = rosu + verde, albastrul nu e folosit)
@@ -19,10 +19,10 @@ const Faza FAZE[] = {
   { 3000, {GALBEN, ROSU,   GALBEN, ROSU,   ROSU,   ROSU,   ROSU}},
   { 1000, {ROSU,   ROSU,   ROSU,   ROSU,   ROSU,   ROSU,   ROSU}},           // pauza, totul rosu
   {10000, {ROSU,   VERDE,  ROSU,   ROSU,   ROSU,   ROSU,   VERDE}},          // 2: masini E + trecerea Sud
-  { 3000, {ROSU,   GALBEN, ROSU,   ROSU,   ROSU,   ROSU,   VERDE_CLIPESTE}},
+  { 3000, {ROSU,   GALBEN, ROSU,   ROSU,   ROSU,   ROSU,   VERDE_INTERMITENT}},
   { 1000, {ROSU,   ROSU,   ROSU,   ROSU,   ROSU,   ROSU,   ROSU}},
   {10000, {ROSU,   ROSU,   ROSU,   VERDE,  VERDE,  VERDE,  VERDE}},          // 3: toti pietonii
-  { 3000, {ROSU,   ROSU,   ROSU,   VERDE_CLIPESTE, VERDE_CLIPESTE, VERDE_CLIPESTE, VERDE_CLIPESTE}},
+  { 3000, {ROSU,   ROSU,   ROSU,   VERDE_INTERMITENT, VERDE_INTERMITENT, VERDE_INTERMITENT, VERDE_INTERMITENT}},
   { 1000, {ROSU,   ROSU,   ROSU,   ROSU,   ROSU,   ROSU,   ROSU}},
 };
 const uint8_t NR_FAZE = sizeof(FAZE) / sizeof(FAZE[0]);
@@ -80,7 +80,7 @@ void loop() {
     while (t >= FAZE[f].durata) t -= FAZE[f++].durata;
     for (uint8_t g = 0; g < NR_GRUPURI; g++) {
       c[g] = FAZE[f].c[g];
-      if (c[g] == VERDE_CLIPESTE) c[g] = (dt / 500) % 2 == 0 ? VERDE : STINS;
+      if (c[g] == VERDE_INTERMITENT) c[g] = (dt / 500) % 2 == 0 ? VERDE : STINS;
     }
   } else if (mod == INTERMITENT) {
     for (uint8_t g = 0; g < NR_GRUPURI; g++) c[g] = aprins1s ? GALBEN : STINS;
